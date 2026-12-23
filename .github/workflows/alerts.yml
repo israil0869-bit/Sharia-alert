@@ -33,7 +33,7 @@ jobs:
         run: pip install yfinance pandas numpy ta requests
       - name: Scan 5m and 15m signals
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python alert_scanner.py
       - name: Save duplicate-alert protection state
