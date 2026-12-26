@@ -48,10 +48,11 @@ def prepare_data(raw):
     if any(col not in raw.columns for col in required):
         return None
     frame = raw[required].astype(float).dropna().copy()
+    frame = frame.rename(columns={"Close": "close", "High": "high", "Low": "low", "Volume": "volume"})
     if len(frame) < 80:
         return None
 
-    close, high, low = frame.Close, frame.High, frame.Low
+    close, high, low = frame.close, frame.high, frame.low
     macd = ta.trend.MACD(close, window_slow=26, window_fast=12, window_sign=9)
     frame["rsi"] = ta.momentum.RSIIndicator(close, window=14).rsi()
     frame["macd"] = macd.macd()
@@ -60,7 +61,7 @@ def prepare_data(raw):
     frame["ema20"] = ta.trend.EMAIndicator(close, window=20).ema_indicator()
     frame["ema50"] = ta.trend.EMAIndicator(close, window=50).ema_indicator()
     frame["adx"] = ta.trend.ADXIndicator(high, low, close, window=14).adx()
-    frame["volume_avg20"] = frame.Volume.rolling(20).mean()
+    frame["volume_avg20"] = frame.volume.rolling(20).mean()
     frame = frame.dropna()
     if len(frame) < 3:
         return None
@@ -70,7 +71,7 @@ def prepare_data(raw):
 
 
 def get_signal(last, prev):
-    volume_ok = last.Volume >= last.volume_avg20 * VOLUME_MULTIPLIER
+    volume_ok = last.volume >= last.volume_avg20 * VOLUME_MULTIPLIER
     adx_ok = last.adx >= 20
 
     buy = (
