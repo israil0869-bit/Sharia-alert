@@ -1,0 +1,5 @@
+# Add one NSE cash-market ticker per line only after you have independently
+# confirmed that the company currently passes the Shariah screening standard
+# you follow. Example format: ABC.NS
+#
+# This file intentionally starts empty. No stock is assumed halal by default.
