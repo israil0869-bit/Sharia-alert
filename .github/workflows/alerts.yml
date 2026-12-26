@@ -1,27 +1,22 @@
-name: Sharia Alert Intraday Scanner
+name: Sharia Alert Daily Swing Scanner
 
 on:
   schedule:
-    # GitHub cron is UTC; India is UTC+5:30.
-    # 03:45-03:59 UTC = 09:15-09:29 IST
-    - cron: "45-59/5 3 * * 1-5"
-    # 04:00-09:55 UTC = 09:30-15:25 IST
-    - cron: "*/5 4-9 * * 1-5"
-    # Final check at 10:00 UTC = 15:30 IST
-    - cron: "0 10 * * 1-5"
+    # GitHub cron uses UTC. 10:45 UTC = 16:15 IST, after NSE cash-market close.
+    - cron: "45 10 * * 1-5"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: sharia-alert-intraday
+  group: sharia-alert-daily-swing
   cancel-in-progress: false
 
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -31,17 +26,22 @@ jobs:
           python-version: "3.11"
       - name: Install packages
         run: pip install yfinance pandas numpy ta requests
-      - name: Scan 5m and 15m signals
+      - name: Run daily swing technical scanner
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_BOT_TOKEN: \${{ secrets.BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: \${{ secrets.TELEGRAM_CHAT_ID }}
         run: python alert_scanner.py
-      - name: Save duplicate-alert protection state
+      - name: Run daily swing pattern scanner
+        env:
+          TELEGRAM_BOT_TOKEN: \${{ secrets.BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: \${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python pattern_scanner.py
+      - name: Save duplicate-alert protection states
         run: |
-          if [[ -n "$(git status --porcelain signal_state.json)" ]]; then
+          if [[ -n "$(git status --porcelain signal_state.json pattern_state.json)" ]]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add signal_state.json
-            git commit -m "Update alert state"
+            git add signal_state.json pattern_state.json
+            git commit -m "Update daily swing alert states"
             git push
           fi
