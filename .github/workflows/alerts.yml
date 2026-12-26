@@ -28,13 +28,13 @@ jobs:
         run: pip install yfinance pandas numpy ta requests
       - name: Run daily swing technical scanner
         env:
-          TELEGRAM_BOT_TOKEN: \${{ secrets.BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: \${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python alert_scanner.py
       - name: Run daily swing pattern scanner
         env:
-          TELEGRAM_BOT_TOKEN: \${{ secrets.BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: \${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python pattern_scanner.py
       - name: Save duplicate-alert protection states
         run: |
